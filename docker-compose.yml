@@ -1,0 +1,36 @@
+version: '3.9'
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    env_file:
+      - ./backend/.env.example
+    ports:
+      - '5000:5000'
+    depends_on:
+      - mongo
+    networks:
+      - bookflix-network
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - '3000:3000'
+    environment:
+      - REACT_APP_API_URL=http://localhost:5000/api
+    networks:
+      - bookflix-network
+  mongo:
+    image: mongo:7.0
+    restart: always
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - bookflix-network
+volumes:
+  mongo_data:
+networks:
+  bookflix-network:
+    driver: bridge
